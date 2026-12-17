@@ -1,0 +1,10 @@
+# build output (keep the folder itself via .gitkeep)
+bin/*
+!bin/.gitkeep
+
+# editor / OS junk
+*.o
+*.swp
+.vscode/
+.DS_Store
+Thumbs.db
