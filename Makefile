@@ -31,7 +31,13 @@ run: all
 nosync: clean
 	$(MAKE) CFLAGS="$(CFLAGS) -DNO_SYNC" all
 
-clean:
-	rm -f bin/*.o $(TARGET)
+# Module A unit test: parser only (no other module needed)
+test-parser: tests/test_parser.c src/parser.c src/shell.h
+	@mkdir -p bin
+	$(CC) $(CFLAGS) -Isrc -o bin/test_parser tests/test_parser.c src/parser.c
+	./bin/test_parser
 
-.PHONY: all run nosync clean
+clean:
+	rm -f bin/*.o $(TARGET) bin/test_parser
+
+.PHONY: all run nosync test-parser clean
