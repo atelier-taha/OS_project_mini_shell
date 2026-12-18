@@ -1,0 +1,2 @@
+# keep LF line endings everywhere (a CRLF Makefile or .sh breaks on Linux/WSL)
+* text=auto eol=lf
