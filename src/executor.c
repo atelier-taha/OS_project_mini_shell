@@ -14,6 +14,7 @@
 #include <signal.h>
 #include <fcntl.h>
 #include <sys/wait.h>
+#include <sys/sysinfo.h>
 #include "shell.h"
 
 /* close both ends of the first count pipes */
@@ -59,12 +60,19 @@ static int exit_code(int status)
 }
 
 /* Runs inside the child process and never returns. */
-static void run_child(const Pipeline *pl, int idx, int pipes[][2])
+static void run_child(const Pipeline *pl, int idx, int pipes[][2], int cpu)
 {
     const Command *cmd = &pl->cmds[idx];
     int n = pl->num_cmds;
 
     signal(SIGINT, SIG_DFL);        /* the shell ignores Ctrl+C, programs must not */
+
+    /* pin this child to its CPU before it becomes the real program */
+    if (cpu >= 0 && pin_process_to_cpu(getpid(), cpu) != 0) {
+        fprintf(stderr, "minishell: could not pin pid %d to CPU %d\n",
+                (int)getpid(), cpu);
+        _exit(1);
+    }
 
     /* a background job must not steal the terminal's input: give its first
      * command an empty stdin unless the user wrote "< file" */
@@ -112,6 +120,15 @@ int execute_pipeline(const Pipeline *pl, const char *raw_cmd)
     pid_t pids[MAX_PIPELINE];
     int i, forked = 0, failed = 0, last_status = 0;
 
+    /* "cpu N cmd" wins; otherwise use the shell's active CPU (-1 = none) */
+    int cpu = (pl->target_cpu >= 0) ? pl->target_cpu : get_active_cpu();
+
+    if (pl->target_cpu >= 0 && validate_cpu(pl->target_cpu) != 0) {
+        fprintf(stderr, "minishell: cpu: %d is not valid (use 0 to %d)\n",
+                pl->target_cpu, get_nprocs() - 1);
+        return -1;
+    }
+
     /* create all n-1 pipes before forking, so every child inherits them */
     for (i = 0; i < n - 1; i++) {
         if (pipe(pipes[i]) < 0) {
@@ -131,7 +148,7 @@ int execute_pipeline(const Pipeline *pl, const char *raw_cmd)
             break;
         }
         if (pid == 0)
-            run_child(pl, i, pipes);
+            run_child(pl, i, pipes, cpu);
         pids[forked++] = pid;
     }
 
