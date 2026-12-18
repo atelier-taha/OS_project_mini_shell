@@ -37,7 +37,12 @@ test-parser: tests/test_parser.c src/parser.c src/shell.h
 	$(CC) $(CFLAGS) -Isrc -o bin/test_parser tests/test_parser.c src/parser.c
 	./bin/test_parser
 
-clean:
-	rm -f bin/*.o $(TARGET) bin/test_parser
+# Module A alone: real main/parser/executor + test stand-ins for B and C
+shell-stub: src/main.c src/parser.c src/executor.c tests/stubs.c src/shell.h
+	@mkdir -p bin
+	$(CC) $(CFLAGS) -Isrc -o bin/minishell_stub src/main.c src/parser.c src/executor.c tests/stubs.c
 
-.PHONY: all run nosync test-parser clean
+clean:
+	rm -f bin/*.o $(TARGET) bin/test_parser bin/minishell_stub
+
+.PHONY: all run nosync test-parser shell-stub clean

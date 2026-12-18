@@ -100,6 +100,10 @@ static int run_builtin(const Pipeline *pl)
         builtin_cd(argv);
         return 1;
     }
+    if (strcmp(argv[0], "history") == 0) {
+        history_print();
+        return 1;
+    }
     if (strcmp(argv[0], "cpu") == 0) {
         builtin_cpu(argv);
         return 1;
@@ -121,6 +125,11 @@ int main(void)
     if (signal(SIGINT, SIG_IGN) == SIG_ERR)
         perror("minishell: signal");
 
+    if (jobs_init() != 0) {         /* starts the job-monitor thread (Module B) */
+        fprintf(stderr, "minishell: could not start the job monitor\n");
+        return 1;
+    }
+
     while (running) {
         printf("minishell> ");
         fflush(stdout);
@@ -141,12 +150,17 @@ int main(void)
         line[strcspn(line, "\n")] = '\0';                 /* remove newline */
 
         rc = parse_line(line, &pl);
-        if (rc != 0)                /* 1 = blank line, -1 = syntax error */
+        if (rc == 1)                /* blank line: nothing to do */
+            continue;
+        history_add(line);          /* remember every non-empty line */
+        if (rc < 0)                 /* syntax error: parser already printed it */
             continue;
 
         if (!run_builtin(&pl))
             execute_pipeline(&pl, line);
         free_pipeline(&pl);
     }
+
+    jobs_cleanup();                 /* wait for background jobs, stop the thread */
     return 0;
 }
