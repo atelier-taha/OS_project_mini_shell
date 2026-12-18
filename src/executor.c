@@ -12,6 +12,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <signal.h>
+#include <fcntl.h>
 #include <sys/wait.h>
 #include "shell.h"
 
@@ -65,6 +66,18 @@ static void run_child(const Pipeline *pl, int idx, int pipes[][2])
 
     signal(SIGINT, SIG_DFL);        /* the shell ignores Ctrl+C, programs must not */
 
+    /* a background job must not steal the terminal's input: give its first
+     * command an empty stdin unless the user wrote "< file" */
+    if (pl->background && idx == 0 && cmd->input_file == NULL) {
+        int fd = open("/dev/null", O_RDONLY);
+
+        if (fd < 0 || dup2(fd, STDIN_FILENO) < 0) {
+            perror("minishell: /dev/null");
+            _exit(1);
+        }
+        close(fd);
+    }
+
     /* connect stdin to the previous pipe, stdout to the next pipe */
     if (idx > 0 && dup2(pipes[idx - 1][0], STDIN_FILENO) < 0) {
         perror("minishell: dup2");
@@ -99,8 +112,6 @@ int execute_pipeline(const Pipeline *pl, const char *raw_cmd)
     pid_t pids[MAX_PIPELINE];
     int i, forked = 0, failed = 0, last_status = 0;
 
-    (void)raw_cmd;                  /* used from Day 3 for the job table */
-
     /* create all n-1 pipes before forking, so every child inherits them */
     for (i = 0; i < n - 1; i++) {
         if (pipe(pipes[i]) < 0) {
@@ -127,7 +138,22 @@ int execute_pipeline(const Pipeline *pl, const char *raw_cmd)
     /* the parent must not keep the pipe ends open either */
     close_pipes(pipes, n - 1);
 
-    /* wait for every child so no zombie is left behind */
+    /* background: do not wait. Give every child to the job table (Module B);
+     * its monitor thread reaps them, so they do not become zombies. */
+    if (pl->background && !failed) {
+        for (i = 0; i < forked; i++) {
+            printf("[background] pid %d started\n", pids[i]);
+            if (jobs_add(pids[i], raw_cmd) != 0) {
+                /* table full: wait here instead, so no zombie is left */
+                fprintf(stderr, "minishell: job table full, waiting for pid %d\n",
+                        pids[i]);
+                exit_code(wait_for(pids[i]));
+            }
+        }
+        return 0;
+    }
+
+    /* foreground: wait for every child so no zombie is left behind */
     for (i = 0; i < forked; i++) {
         int st = wait_for(pids[i]);
 
