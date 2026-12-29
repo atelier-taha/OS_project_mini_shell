@@ -99,3 +99,28 @@ gcc -Wall -Wextra -pthread -D_GNU_SOURCE -Isrc tests/test_affinity.c src/affinit
   - `ls |` and `| wc` print clear syntax error messages.
   - `cat < /nonexistent_file_xyz` prints a `perror` file-open error in the child without crashing the shell.
   - `nonexistent_cmd_123` prints `minishell: nonexistent_cmd_123: command not found`.
+
+---
+
+### Test Case 6: Stress Test (Heavy Pipelines + Background Jobs)
+- **Purpose:** Verify stability, memory/descriptor cleanup, and zero zombie processes under heavy load.
+- **Command:**
+  ```bash
+  ./tests/stress_test.sh
+  ```
+- **Expected Result:**
+  - Executes 25 three-stage pipelines with redirection, 15 CPU-pinned commands, and 15 background jobs.
+  - Final output matches expected counts and `ps` confirms `0` zombie processes.
+
+---
+
+### Test Case 7: No-Synchronization Race Condition Demo (`make nosync`)
+- **Purpose:** Demonstrate why mutex and semaphore synchronization are required in Module B (`jobs.c`).
+- **Command:**
+  ```bash
+  make nosync
+  ./bin/minishell
+  ```
+  Submit multiple rapid background jobs (e.g., `sleep 0.1 &` repeated 20+ times in one script).
+- **Expected Result:**
+  - With `-DNO_SYNC` (mutex and semaphore disabled), concurrent updates to the shared `jobs[]` table between the main thread (`jobs_add`) and the monitor thread cause race conditions (lost job entries, corrupted/duplicate slots, or missed reaping notifications), whereas the default synchronized build handles all jobs cleanly.
