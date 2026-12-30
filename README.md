@@ -4,9 +4,11 @@
 
 **A Multi-Process, Multi-Threaded Linux Command-Line Shell with Pipelines, I/O Redirection, Background Job Monitoring, and CPU Affinity Pinning**
 
-![Language](https://img.shields.io/badge/Language-C%20(POSIX)-blue?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Ubuntu%20%2F%20Linux-orange?style=flat-square)
-![Compiler](https://img.shields.io/badge/Build-gcc%20-Wall%20-Wextra%20(0%20warnings)-brightgreen?style=flat-square)
+![Language](https://img.shields.io/badge/C-POSIX-00599C?style=for-the-badge&logo=c&logoColor=white)
+![Platform](https://img.shields.io/badge/Linux-Ubuntu%20%2F%20WSL-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Build](https://img.shields.io/badge/GCC-0%20Warnings-2EA44F?style=for-the-badge&logo=gnu&logoColor=white)
+![Concurrency](https://img.shields.io/badge/Concurrency-Pthreads%20%26%20Semaphores-6f42c1?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-50%2F50%20Passing-brightgreen?style=for-the-badge)
 
 </div>
 
