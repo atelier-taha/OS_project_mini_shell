@@ -61,17 +61,40 @@ flowchart TD
 
 ---
 
-## Quick Start
+## Setup & Usage Guide
 
-### Build & Run
+### 1. Prerequisites
+- **OS:** Ubuntu / Linux (or WSL on Windows)
+- **Tools:** `gcc` and `make` (`sudo apt update && sudo apt install build-essential`)
+
+### 2. Clone & Build
 ```bash
-make          # Compile bin/minishell with gcc -Wall -Wextra -pthread -D_GNU_SOURCE
-make run      # Build and launch ./bin/minishell
-make nosync   # Build with -DNO_SYNC to demonstrate race conditions
-make clean    # Remove object files and binaries
+git clone https://github.com/atelier-taha/OS_project_mini_shell.git
+cd OS_project_mini_shell
+make clean && make
 ```
 
-### Example Session
+### 3. Run the Shell
+```bash
+make run          # Or run ./bin/minishell directly
+make nosync       # Optional: build with -DNO_SYNC to demonstrate race conditions
+```
+
+### 4. Command Reference
+
+| Command / Syntax | Description | Example |
+|---|---|---|
+| `cd <dir>` | Change the shell's working directory | `cd /tmp` |
+| `history` | Show numbered list of previous commands | `history` |
+| `cpu <N>` | Pin the shell (and future commands) to CPU core `N` | `cpu 0` |
+| `cpu <N> <cmd>` | Run a single command pinned to CPU core `N` | `cpu 1 echo hello` |
+| `cpus [pid]` | Show total CPUs, current CPU, and affinity mask | `cpus` or `cpus 1234` |
+| `cmd1 \| cmd2 \| cmd3` | Chain commands with pipes | `cat in.txt \| grep err \| sort` |
+| `<`, `>`, `>>` | Redirect stdin, stdout (overwrite), stdout (append) | `sort < in.txt >> out.txt` |
+| `<cmd> &` | Run a command in the background (reaped by monitor thread) | `sleep 2 &` |
+| `exit` | Cleanly reap background jobs, free resources, and exit | `exit` |
+
+### 5. Example Session
 ```text
 minishell:/home/user/OS_project_mini_shell> cd /tmp
 minishell:/tmp> cpus
