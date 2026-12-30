@@ -131,7 +131,12 @@ int main(void)
     }
 
     while (running) {
-        printf("minishell> ");
+        char cwd[PATH_MAX];
+
+        if (getcwd(cwd, sizeof(cwd)) != NULL)
+            printf("minishell:%s> ", cwd);
+        else
+            printf("minishell> ");
         fflush(stdout);
 
         if (fgets(line, sizeof(line), stdin) == NULL) {   /* Ctrl+D */
