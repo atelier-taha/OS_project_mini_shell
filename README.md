@@ -7,9 +7,6 @@
 ![Language](https://img.shields.io/badge/Language-C%20(POSIX)-blue?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Ubuntu%20%2F%20Linux-orange?style=flat-square)
 ![Compiler](https://img.shields.io/badge/Build-gcc%20-Wall%20-Wextra%20(0%20warnings)-brightgreen?style=flat-square)
-![Course](https://img.shields.io/badge/Course-CSCS3551%20OS%20Lab-purple?style=flat-square)
-
-*University of Central Punjab (FOIT) — Operating Systems (Lab) Semester Project*
 
 </div>
 
@@ -28,26 +25,22 @@
 
 ## Architecture
 
-```text
-+-------------------------------------------------------------------------+
-|                       Mini Shell Process (main.c)                       |
-|                                                                         |
-|   [REPL + CWD Prompt] ---> [Module A: Parser] ---> [Built-in Dispatch]  |
-|                                   |                 (cd, exit, history, |
-|                                   v                  cpu, cpus)         |
-|                         [Module A: Executor]                            |
-|                           /       |        \                            |
-|                    (pipe 0)    (pipe 1)   (if '&' background)           |
-|                       v           v              v                      |
-|                   [Child 1] -> [Child 2]   [Module B: Job Table]        |
-|                   - Module C:  pin_cpu     (protected by mutex)         |
-|                   - Module B:  redirect      ^               |          |
-|                   - execvp()                 |         sem_post()       |
-|                                              |               v          |
-|                                    [Module B: Monitor Thread (pthread)] |
-|                                    (sem_wait -> waitpid WNOHANG ->      |
-|                                     prints Job ID, PID, TID, CPU#, exit)|
-+-------------------------------------------------------------------------+
+```mermaid
+flowchart TD
+    REPL["REPL + CWD Prompt (main.c)"] --> Parser["Module A: Parser (parser.c)"]
+    Parser -->|Built-in| Builtins["Built-ins: cd, exit, history, cpu, cpus"]
+    Parser -->|External / Pipeline| Exec["Module A: Executor (executor.c)"]
+
+    Exec -->|"fork() + pipe() + dup2()"| Child1["Child Process 1"]
+    Child1 -->|"pipe stdout -> stdin"| Child2["Child Process N"]
+    Child1 --> Pin1["Module C: pin_process_to_cpu()"]
+    Child1 --> Redir1["Module B: apply_redirection()"]
+    Pin1 --> Execvp1["execvp()"]
+    Redir1 --> Execvp1
+
+    Exec -->|"Background '&'"| JobTable["Module B: Job Table (pthread_mutex_t)"]
+    JobTable -->|"sem_post() / SIGCHLD"| Monitor["Module B: Monitor Thread (pthread)"]
+    Monitor -->|"sem_wait() + waitpid(WNOHANG)"| Reap["Reap Child & Print PID, TID, CPU#"]
 ```
 
 ---
