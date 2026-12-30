@@ -149,8 +149,8 @@ OS_project_mini_shell/
 
 ## Team & Module Ownership
 
-| Member | Module | Responsibilities |
-|---|---|---|
-| **Member 1** | **Module A** — Processes, Parser & IPC | `main.c`, `parser.c`, `executor.c`, `test_parser.c` |
-| **Member 2** | **Module B** — Redirection, Threads & Sync | `redirection.c`, `jobs.c`, `test_redirection.c`, `test_jobs.c` |
-| **Member 3 (`imranbuttcodes`)** | **Module C** — Affinity, History & Testing | `affinity.c`, `history.c`, `test_affinity.c`, `test_plan.md`, `stress_test.sh` |
+| Member | GitHub | Module | Responsibilities |
+|---|---|---|---|
+| **Taha Saqib** | [@atelier-taha](https://github.com/atelier-taha) | **Module A** — Processes, Parser & IPC | `main.c`, `parser.c`, `executor.c`, `test_parser.c` |
+| **Salman** | [@salmanscodes](https://github.com/salmanscodes) | **Module B** — Redirection, Threads & Sync | `redirection.c`, `jobs.c`, `test_redirection.c`, `test_jobs.c` |
+| **Imran** | [@imranbuttcodes](https://github.com/imranbuttcodes) | **Module C** — Affinity, History & Testing | `affinity.c`, `history.c`, `test_affinity.c`, `test_plan.md`, `stress_test.sh` |
